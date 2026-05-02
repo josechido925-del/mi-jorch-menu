@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MI JORCH Burgers</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f0f0f;
+    color: white;
+    overflow-x: hidden;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    background: black;
+    color: #FFD700;
+}
+
+.slider {
+    display: flex;
+    width: 500vw;
+    transition: transform 0.5s ease;
+}
+
+.seccion {
+    width: 100vw;
+    flex-shrink: 0;
+}
+
+h2 {
+    margin-left: 20px;
+    color: #FFD700;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 20px;
+}
+
+.card {
+    background: #1c1c1c;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #333;
+}
+
+button {
+    background: #FFD700;
+    border: none;
+    padding: 8px;
+    margin-top: 8px;
+    width: 100%;
+    cursor: pointer;
+}
+
+#carrito {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 250px;
+    height: 100%;
+    background: #000;
+    padding: 10px;
+    overflow-y: auto;
+    border-left: 2px solid #FFD700;
+}
+
+#whatsapp {
+    background: #25D366;
+}
+
+.nav {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🍔 MI JORCH Burgers</h1>
+<p>Cautivarte con cada bocado</p>
+</header>
+
+<div class="slider" id="slider">
+
+<div class="seccion">
+<h2>Burgers</h2>
+<div class="menu" id="burgers"></div>
+</div>
+
+<div class="seccion">
+<h2>Hot Dogs</h2>
+<div class="menu" id="hotdogs"></div>
+</div>
+
+<div class="seccion">
+<h2>Burritos</h2>
+<div class="menu" id="burritos"></div>
+</div>
+
+<div class="seccion">
+<h2>Extras</h2>
+<div class="menu" id="extras"></div>
+</div>
+
+<div class="seccion">
+<h2>Bebidas</h2>
+<div class="menu" id="bebidas"></div>
+</div>
+
+</div>
+
+<div id="carrito">
+<h3>🛒 Pedido</h3>
+<ul id="lista"></ul>
+<p>Total: $<span id="total">0</span></p>
+<button id="whatsapp" onclick="enviarWhatsApp()">Pedir por WhatsApp</button>
+</div>
+
+<div class="nav">
+<button onclick="mover(0)">🍔</button>
+<button onclick="mover(1)">🌭</button>
+<button onclick="mover(2)">🌯</button>
+<button onclick="mover(3)">🍟</button>
+<button onclick="mover(4)">🥤</button>
+</div>
+
+<script>
+
+const numero = "5217445345139";
+
+const productos = {
+burgers:[
+{n:"Norteña",p:155},{n:"Mi Jorch",p:150},{n:"La Carnuda",p:160},
+{n:"Eujin Cangrejo",p:155},{n:"Hawaiana",p:140},{n:"La Chida BBQ",p:140},
+{n:"Infierno",p:140},{n:"Boneless Burger",p:125},{n:"Cheese Burger",p:125}
+],
+hotdogs:[
+{n:"Cheese Hocho",p:70},{n:"Hawa Hocho",p:70},{n:" hocho Clásico",p:60},
+{n:"Brasa y Miel",p:140},{n:"hocho Carnudo",p:85}
+],
+burritos:[
+{n:"Burrito Mi Jorch",p:140},{n:"Burrito Yomi",p:130},{n:"Choriqueso",p:120}
+],
+extras:[
+{n:"Papas a la francesa",p:60},{n:"Papas gajo",p:80},
+{n:"Dedos de queso",p:85},{n:"Salsa extra",p:25}
+],
+bebidas:[
+{n:"Refresco",p:15},
+{n:"Arizona",p:25}
+]
+};
+
+let carrito = [];
+
+function render(cat,id){
+productos[cat].forEach(item=>{
+document.getElementById(id).innerHTML+=`
+<div class="card">
+<h3>${item.n}</h3>
+<p>$${item.p}</p>
+<button onclick="agregar('${item.n}',${item.p})">Agregar</button>
+</div>`;
+});
+}
+
+render("burgers","burgers");
+render("hotdogs","hotdogs");
+render("burritos","burritos");
+render("extras","extras");
+render("bebidas","bebidas");
+
+/* AGREGAR */
+function agregar(n,p){
+carrito.push({nombre:n,precio:p});
+actualizarCarrito();
+}
+
+/* ELIMINAR UNO */
+function eliminar(index){
+carrito.splice(index,1);
+actualizarCarrito();
+}
+
+/* VACIAR */
+function vaciar(){
+carrito = [];
+actualizarCarrito();
+}
+
+/* ACTUALIZAR UI */
+function actualizarCarrito(){
+let listaHTML="";
+let total=0;
+
+carrito.forEach((item,i)=>{
+total += item.precio;
+listaHTML += `
+<li>
+${item.nombre} - $${item.precio}
+<button onclick="eliminar(${i})">❌</button>
+</li>`;
+});
+
+document.getElementById("lista").innerHTML = listaHTML + 
+`<br><button onclick="vaciar()">🧹 Vaciar</button>`;
+
+document.getElementById("total").textContent = total;
+}
+
+/* WHATSAPP */
+function enviarWhatsApp(){
+let msg="Hola, quiero pedir:%0A";
+let total=0;
+
+carrito.forEach(item=>{
+msg += "- "+item.nombre+" - $"+item.precio+"%0A";
+total += item.precio;
+});
+
+msg += "%0ATotal: $"+total;
+
+window.open(`https://wa.me/${numero}?text=${msg}`);
+}
+
+/* SLIDER */
+let index=0;
+function mover(i){
+index=i;
+document.getElementById("slider").style.transform=`translateX(-${i*100}vw)`;
+}
+
+/* TOUCH */
+let startX=0;
+slider.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+slider.addEventListener("touchend",e=>{
+let endX=e.changedTouches[0].clientX;
+if(startX>endX+50 && index<4)mover(index+1);
+if(startX<endX-50 && index>0)mover(index-1);
+});
+
+</script>
+
+</body>
+</html>
